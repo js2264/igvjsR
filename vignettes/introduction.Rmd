@@ -1,0 +1,148 @@
+---
+title: "Introduction to igvjsR"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Introduction to igvjsR}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+    collapse = TRUE,
+    comment = "#>"
+)
+```
+
+## Overview
+
+**igvjsR** wraps [IGV.js](https://github.com/igvteam/igv.js) — the same
+rendering engine behind IGV desktop — as an R htmlwidget. This means you get
+a fully interactive genome browser that works in:
+ 
+- The RStudio Viewer pane
+- R Markdown / Quarto documents
+- Shiny applications
+
+The package automatically serves local files (BAM, BigWig, BED, VCF, etc.)
+through a built-in HTTP server with range-request support, so there is no need
+to set up any external infrastructure.
+
+## Quick start
+
+```{r quickstart, eval = FALSE}
+library(igvjsR)
+
+# Genome-only view
+igv_session("sacCer3")
+
+# With tracks — local files or URLs
+igv_session(
+    genome = "hg38",
+    tracks = c("path/to/signal.bw", "path/to/peaks.bed"),
+    locus = "chr17:41,196,312-41,277,500"
+)
+```
+
+## Supported genomes
+
+igvjsR ships with a lookup table of common genome assemblies. Use
+`igv_supported_genomes()` to see them all:
+
+```{r genomes}
+library(igvjsR)
+igv_supported_genomes()
+```
+
+You can pass any of these names (including aliases like `"R64-1-1"` for
+`"sacCer3"`) directly to `igv_session()`.
+
+## Working with Bioconductor file objects
+
+igvjsR accepts native Bioconductor file objects:
+
+```{r bioc, eval = FALSE}
+library(rtracklayer)
+
+bw <- BigWigFile("signal.bw")
+igv_session("sacCer3", tracks = bw)
+
+# Multiple files
+bw_list <- BigWigFileList(c("rep1.bw", "rep2.bw"))
+igv_session("sacCer3", tracks = bw_list)
+```
+
+Supported classes: `BamFile`, `BamFileList`, `BigWigFile`, `BigWigFileList`,
+`BEDFile`, `BEDGraphFile`, `VcfFile`, and `GRanges`.
+
+## Track styling
+
+Pass styling arguments directly:
+
+```{r styling, eval = FALSE}
+igv_session("sacCer3", tracks = list(
+    as_igv_track("signal.bw", name = "My Signal", color = "#2166ac",
+                 height = 100, autoscale = TRUE),
+    as_igv_track("peaks.bed", name = "Peaks", color = "red",
+                 displayMode = "EXPANDED")
+))
+```
+
+## Remote URLs
+
+Tracks can also be loaded from remote URLs — no local file server needed:
+
+```{r urls, eval = FALSE}
+igv_session(
+    genome = "sacCer3",
+    tracks = "https://example.com/data/signal.bw"
+)
+```
+
+## Exporting standalone HTML
+
+Share a browser session with collaborators who don't have R:
+
+```{r export, eval = FALSE}
+save_igv_html(
+    genome = "sacCer3",
+    tracks = c("signal.bw", "peaks.bed"),
+    locus = "chrI:1-50000",
+    file = "my_session.html"
+)
+```
+
+## Shiny integration
+
+```{r shiny, eval = FALSE}
+library(shiny)
+library(igvjsR)
+
+ui <- fluidPage(
+    igv_session_output("browser", height = "600px")
+)
+
+server <- function(input, output) {
+    output$browser <- render_igv_session({
+        igv_session("sacCer3")
+    })
+}
+
+shinyApp(ui, server)
+```
+
+## File server
+
+The local file server starts automatically when a local file path is used.
+You can inspect its status or stop it manually:
+
+```{r fileserver, eval = FALSE}
+igv_fileserver_status()
+igv_fileserver_stop()
+```
+
+## Session info
+
+```{r session}
+sessionInfo()
+```

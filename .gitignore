@@ -1,0 +1,29 @@
+# R package build artifacts
+*.Rcheck/
+*.tar.gz
+src/*.o
+src/*.so
+src/*.dll
+
+# RStudio / IDE
+.Rproj.user/
+*.Rproj
+
+# R session
+.Rhistory
+.Rdata
+.RData
+.httr-oauth
+
+# Temporary files
+*~
+\#*\#
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Test HTML output
+test_igv.html
+data/
+my_session.html

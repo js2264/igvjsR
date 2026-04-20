@@ -1,0 +1,6 @@
+^data$
+^plan\.md$
+^\.Rproj\.user$
+^.*\.Rproj$
+^\.Rhistory$
+^\.RData$

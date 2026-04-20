@@ -1,0 +1,32 @@
+Package: igvjsR
+Title: Interactive Genome Browser Using IGV.js
+Version: 0.1.0
+Authors@R: person("RSG", email = "rsg@example.com", role = c("aut", "cre"))
+Description: An htmlwidget wrapper around IGV.js for interactive genome browsing
+    from R. Supports BAM, BigWig, BED, VCF, and other genomic file formats.
+    Automatically serves local files via a built-in HTTP server with range-request
+    support. Works in RStudio, R Markdown, Quarto, and Shiny.
+License: MIT + file LICENSE
+Encoding: UTF-8
+Roxygen: list(markdown = TRUE)
+RoxygenNote: 7.3.3
+biocViews: Visualization, GenomeBrowsers, Sequencing
+Imports:
+    htmlwidgets,
+    httpuv,
+    jsonlite,
+    mime,
+    methods,
+    BiocGenerics,
+    Rsamtools,
+    rtracklayer,
+    VariantAnnotation,
+    GenomicRanges
+Suggests:
+    BSgenome,
+    shiny,
+    testthat (>= 3.0.0),
+    knitr,
+    rmarkdown
+Config/testthat/edition: 3
+VignetteBuilder: knitr
