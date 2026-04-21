@@ -158,7 +158,6 @@ test_that(".twobit_to_genome_props builds correct config", {
     expect_equal(g$config$reference$id,
                  sub("\\.2bit$", "", "sacCer3", ignore.case = TRUE))
     expect_null(g$config$reference$wholeGenomeView)
-    unlink(tmp)
 })
 
 # ---- seqinfo from IgvGenome (FASTA-backed custom) ----

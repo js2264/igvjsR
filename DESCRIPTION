@@ -44,5 +44,7 @@ Collate:
     'fileserver.R'
     'imports.R'
     'save_html.R'
+    'session_io.R'
+    'shiny.R'
     'utils.R'
     'zzz.R'
