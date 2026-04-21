@@ -17,16 +17,32 @@ Imports:
     jsonlite,
     mime,
     methods,
+    S7,
+    knitr,
     BiocGenerics,
+    BiocIO, 
+    GenomeInfoDb,
+    IRanges,
     Rsamtools,
     rtracklayer,
     VariantAnnotation,
     GenomicRanges
 Suggests:
     BSgenome,
+    GenomicFeatures,
     shiny,
     testthat (>= 3.0.0),
-    knitr,
     rmarkdown
 Config/testthat/edition: 3
 VignetteBuilder: knitr
+Collate: 
+    'as_igv_track.R'
+    'class-IgvGenome.R'
+    'class-IgvTrack.R'
+    'class-IgvTracks.R'
+    'class-IgvSession.R'
+    'fileserver.R'
+    'imports.R'
+    'save_html.R'
+    'utils.R'
+    'zzz.R'

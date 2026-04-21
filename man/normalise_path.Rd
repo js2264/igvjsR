@@ -13,7 +13,7 @@ normalise_path(x)
 A URL string suitable for IGV.js.
 }
 \description{
-If the path is already a remote URL (http, https, gs, s3), return as-is.
+If the path is already a remote URL (http, https, ftp, gs, s3), return as-is.
 Otherwise, treat as a local file, start the file server if needed,
 register the parent directory, and return the server URL.
 }

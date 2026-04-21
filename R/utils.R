@@ -9,7 +9,7 @@
 
 #' Normalise a file path for use with IGV.js
 #'
-#' If the path is already a remote URL (http, https, gs, s3), return as-is.
+#' If the path is already a remote URL (http, https, ftp, gs, s3), return as-is.
 #' Otherwise, treat as a local file, start the file server if needed,
 #' register the parent directory, and return the server URL.
 #'
@@ -17,7 +17,7 @@
 #' @return A URL string suitable for IGV.js.
 #' @keywords internal
 normalise_path <- function(x) {
-    if (grepl("^(https?|gs|s3)://", x)) {
+    if (grepl("^(https?|ftp|gs|s3)://", x)) {
         return(x)
     }
 

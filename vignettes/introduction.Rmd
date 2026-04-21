@@ -33,15 +33,65 @@ to set up any external infrastructure.
 ```{r quickstart, eval = FALSE}
 library(igvjsR)
 
-# Genome-only view
-igv_session("sacCer3")
+# Create a session — printing it opens the browser automatically
+session <- IgvSession("sacCer3")
+session
 
 # With tracks — local files or URLs
-igv_session(
+session <- IgvSession(
     genome = "hg38",
-    tracks = c("path/to/signal.bw", "path/to/peaks.bed"),
+    tracks = IgvTracks(
+        Signal = "path/to/signal.bw",
+        Peaks  = "path/to/peaks.bed"
+    ),
     locus = "chr17:41,196,312-41,277,500"
 )
+session
+```
+
+## Viewing a session
+
+When you print an `IgvSession` object, igvjsR renders it automatically
+depending on the context:
+ 
+| Context | Behaviour |
+|---------|-----------|
+| **RStudio** (interactive) | Opens in the Viewer pane |
+| **R console** (no viewer) | Serves the page via the built-in HTTP server and prints a URL you can open in any browser |
+| **R Markdown / Quarto** | Embeds the widget inline in the document |
+| **Shiny** | Use `igv_session_output()` / `render_igv_session()` (see below) |
+
+```{r viewing, eval = FALSE}
+# In RStudio: just print — it appears in the Viewer
+session <- IgvSession("sacCer3", tracks = IgvTracks("signal.bw"))
+session
+
+# Convert to an htmlwidget explicitly (e.g. for further customisation)
+w <- as_widget(session)
+
+# Save as a standalone HTML file to share
+save_igv_html(session, file = "my_session.html")
+```
+
+### Modifying a session
+
+`IgvSession` is an S7 object. Use getters and setters to inspect or
+modify a session without rebuilding it from scratch:
+
+```{r modify, eval = FALSE}
+session <- IgvSession("sacCer3")
+
+# Getters
+genome(session)   # → IgvGenome
+tracks(session)   # → IgvTracks
+locus(session)    # → character or NULL
+
+# Setters
+tracks(session) <- IgvTracks("new_track.bw")
+locus(session)  <- "chrII:1-5000"
+
+# Print again to re-render with the new tracks/locus
+session
 ```
 
 ## Supported genomes
@@ -65,37 +115,50 @@ igvjsR accepts native Bioconductor file objects:
 library(rtracklayer)
 
 bw <- BigWigFile("signal.bw")
-igv_session("sacCer3", tracks = bw)
+session <- IgvSession("sacCer3", tracks = IgvTracks(bw))
 
 # Multiple files
 bw_list <- BigWigFileList(c("rep1.bw", "rep2.bw"))
-igv_session("sacCer3", tracks = bw_list)
+session <- IgvSession("sacCer3", tracks = IgvTracks(bw_list))
 ```
 
 Supported classes: `BamFile`, `BamFileList`, `BigWigFile`, `BigWigFileList`,
-`BEDFile`, `BEDGraphFile`, `VcfFile`, and `GRanges`.
+`BEDFile`, `BEDGraphFile`, `BEDPEFile`, `VcfFile`, `GRanges`, `RleList`,
+and `TwoBitFile` (for genomes).
 
 ## Track styling
 
-Pass styling arguments directly:
+Individual tracks can be configured using `IgvTrack` objects:
 
 ```{r styling, eval = FALSE}
-igv_session("sacCer3", tracks = list(
-    as_igv_track("signal.bw", name = "My Signal", color = "#2166ac",
-                 height = 100, autoscale = TRUE),
-    as_igv_track("peaks.bed", name = "Peaks", color = "red",
-                 displayMode = "EXPANDED")
+session <- IgvSession("sacCer3", tracks = IgvTracks(
+    IgvTrack("signal.bw", name = "My Signal", color = "#2166ac",
+             height = 100),
+    IgvTrack("peaks.bed", name = "Peaks", color = "red",
+             displayMode = "EXPANDED")
+))
+```
+
+## Group autoscaling
+
+Wrap tracks in a nested list to share the same y-axis scale:
+
+```{r autoscale, eval = FALSE}
+session <- IgvSession("sacCer3", tracks = IgvTracks(
+    Replicates = list("rep1.bw", "rep2.bw"),
+    Controls   = list("ctrl1.bw", "ctrl2.bw")
 ))
 ```
 
 ## Remote URLs
 
-Tracks can also be loaded from remote URLs — no local file server needed:
+Tracks can be loaded from remote URLs (http, https, ftp, gs, s3) — no
+local file server needed:
 
 ```{r urls, eval = FALSE}
-igv_session(
+session <- IgvSession(
     genome = "sacCer3",
-    tracks = "https://example.com/data/signal.bw"
+    tracks = IgvTracks("https://example.com/data/signal.bw")
 )
 ```
 
@@ -104,12 +167,33 @@ igv_session(
 Share a browser session with collaborators who don't have R:
 
 ```{r export, eval = FALSE}
-save_igv_html(
-    genome = "sacCer3",
-    tracks = c("signal.bw", "peaks.bed"),
-    locus = "chrI:1-50000",
-    file = "my_session.html"
-)
+session <- IgvSession("sacCer3",
+    tracks = IgvTracks("signal.bw", "peaks.bed"),
+    locus = "chrI:1-50000")
+save_igv_html(session, file = "my_session.html")
+```
+
+## Custom genomes
+
+Beyond built-in assemblies, custom genomes must provide sequence data.
+Use a FASTA file/URL, a `.2bit` file/URL, or a `BSgenome` object:
+
+```{r custom_genome, eval = FALSE}
+# From a FASTA file
+session <- IgvSession("my_assembly.fa")
+
+# From a TwoBitFile
+session <- IgvSession(rtracklayer::TwoBitFile("genome.2bit"))
+
+# From a custom list with FASTA URL
+session <- IgvSession(list(
+    id = "myOrg",
+    fastaURL = "https://example.org/myOrg.fa.gz",
+    indexURL = "https://example.org/myOrg.fa.gz.fai"
+))
+
+# From a BSgenome object (resolved via metadata$source_url + <genome>.2bit)
+session <- IgvSession(BSgenome.Scerevisiae.UCSC.sacCer3::Scerevisiae)
 ```
 
 ## Shiny integration
@@ -124,7 +208,7 @@ ui <- fluidPage(
 
 server <- function(input, output) {
     output$browser <- render_igv_session({
-        igv_session("sacCer3")
+        IgvSession("sacCer3")
     })
 }
 

@@ -46,7 +46,18 @@ ensure_fileserver_running <- function() {
         }
     )
 
-    server <- httpuv::startServer(host, port, app)
+    server <- tryCatch(
+        httpuv::startServer(host, port, app),
+        error = function(e) {
+            if (grepl("address already in use", conditionMessage(e),
+                      ignore.case = TRUE)) {
+                port <<- httpuv::randomPort(min = 10000L, max = 60000L)
+                httpuv::startServer(host, port, app)
+            } else {
+                stop(e)
+            }
+        }
+    )
 
     .igv_env$server <- server
     .igv_env$host <- host
@@ -143,8 +154,10 @@ serve_file_request <- function(req) {
 #' @param range_header The raw Range header value.
 #' @return An httpuv response list.
 #' @keywords internal
-serve_range_request <- function(file_path, file_size, content_type,
-                                range_header) {
+serve_range_request <- function(
+    file_path, file_size, content_type,
+    range_header
+) {
     parsed <- parse_range_header(range_header, file_size)
     if (is.null(parsed)) {
         headers <- cors_headers()
@@ -290,10 +303,9 @@ igv_fileserver_stop <- function() {
         .igv_env$port <- NULL
         .igv_env$served_dirs <- character(0)
         .igv_env$served_widgets <- list()
-        message("igvjsR file server stopped.")
-        invisible(TRUE)
+        TRUE
     } else {
-        invisible(FALSE)
+        FALSE
     }
 }
 

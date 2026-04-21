@@ -1,27 +1,36 @@
 library(igvjsR)
 
-test_that("resolve_genome handles built-in genome strings", {
-    expect_equal(igvjsR:::resolve_genome("hg38"), "hg38")
-    expect_equal(igvjsR:::resolve_genome("sacCer3"), "sacCer3")
-    expect_equal(igvjsR:::resolve_genome("R64-1-1"), "sacCer3")
-    expect_equal(igvjsR:::resolve_genome("GRCh38"), "hg38")
-    expect_equal(igvjsR:::resolve_genome("mm10"), "mm10")
+test_that("IgvGenome resolves built-in genome strings", {
+    g <- IgvGenome("hg38")
+    expect_true(g@is_builtin)
+    expect_equal(g@id, "hg38")
+    expect_equal(g@config$genome, "hg38")
 })
 
-test_that("resolve_genome errors on unknown genomes", {
-    expect_error(igvjsR:::resolve_genome("foobar"), "Unknown genome")
+test_that("IgvGenome resolves genome aliases", {
+    g <- IgvGenome("R64-1-1")
+    expect_true(g@is_builtin)
+    expect_equal(g@id, "sacCer3")
+
+    g2 <- IgvGenome("GRCh38")
+    expect_equal(g2@id, "hg38")
 })
 
-test_that("resolve_genome passes through custom genome lists", {
+test_that("IgvGenome errors on unknown genome strings", {
+    expect_error(IgvGenome("foobar"), "Unknown genome")
+})
+
+test_that("IgvGenome accepts custom list with remote fastaURL", {
     custom <- list(
         id = "myGenome",
         fastaURL = "https://example.com/genome.fa",
         indexURL = "https://example.com/genome.fa.fai"
     )
-    result <- igvjsR:::resolve_genome(custom)
-    expect_type(result, "list")
-    expect_equal(result$id, "myGenome")
-    expect_equal(result$fastaURL, "https://example.com/genome.fa")
+    g <- IgvGenome(custom)
+    expect_false(g@is_builtin)
+    expect_equal(g@id, "myGenome")
+    expect_equal(g@config$reference$fastaURL, "https://example.com/genome.fa")
+    expect_equal(g@config$reference$indexURL, "https://example.com/genome.fa.fai")
 })
 
 test_that("igv_supported_genomes returns a named character vector", {

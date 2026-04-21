@@ -18,23 +18,38 @@
 #' @param ... Additional IGV.js track config fields.
 #' @return A list (or list of lists) representing IGV.js track configuration(s).
 #' @export
-methods::setGeneric("as_igv_track", function(x, name = NULL, color = NULL,
-                                              height = NULL,
-                                              displayMode = NULL,
-                                              autoscale = NULL,
-                                              min = NULL, max = NULL,
-                                              visibilityWindow = NULL,
-                                              ...) {
+methods::setGeneric("as_igv_track", function(
+    x, 
+    name = NULL, 
+    color = NULL,
+    height = NULL,
+    displayMode = NULL,
+    autoscale = NULL,
+    min = NULL, 
+    max = NULL,
+    visibilityWindow = NULL,
+    ...
+) {
     methods::standardGeneric("as_igv_track")
 })
 
 #' Build common track fields
 #' @keywords internal
-build_track_config <- function(url, format, type, name = NULL, color = NULL,
-                               height = NULL, displayMode = NULL,
-                               autoscale = NULL, min = NULL, max = NULL,
-                               visibilityWindow = NULL, indexURL = NULL,
-                               ...) {
+build_track_config <- function(
+    url, 
+    format, 
+    type, 
+    name = NULL, 
+    color = NULL,
+    height = NULL, 
+    displayMode = NULL,
+    autoscale = NULL, 
+    min = NULL, 
+    max = NULL,
+    visibilityWindow = NULL, 
+    indexURL = NULL,
+    ...
+) {
     cfg <- list(
         url = url,
         format = format,
@@ -110,12 +125,15 @@ detect_format <- function(path) {
     if (grepl("\\.bb$|\\.bigbed$", lc)) return(list(format = "bigbed",   type = "annotation"))
     if (grepl("\\.vcf\\.gz$", lc))     return(list(format = "vcf",       type = "variant"))
     if (grepl("\\.vcf$", lc))          return(list(format = "vcf",       type = "variant"))
+    if (grepl("\\.bedpe$", lc))        return(list(format = "bedpe",     type = "interact"))
     if (grepl("\\.bed\\.gz$", lc))     return(list(format = "bed",       type = "annotation"))
     if (grepl("\\.bed$", lc))          return(list(format = "bed",       type = "annotation"))
     if (grepl("\\.narrowpeak$", lc))   return(list(format = "narrowPeak", type = "annotation"))
     if (grepl("\\.broadpeak$", lc))    return(list(format = "broadPeak", type = "annotation"))
     if (grepl("\\.gff3?$", lc))        return(list(format = "gff3",      type = "annotation"))
+    if (grepl("\\.gff3\\.gz?$", lc))   return(list(format = "gff3",      type = "annotation"))
     if (grepl("\\.gtf$", lc))          return(list(format = "gtf",       type = "annotation"))
+    if (grepl("\\.gtf\\.gz$", lc))     return(list(format = "gtf",       type = "annotation"))
     if (grepl("\\.bedgraph$", lc))     return(list(format = "bedgraph",  type = "wig"))
     if (grepl("\\.wig$", lc))          return(list(format = "wig",       type = "wig"))
     if (grepl("\\.seg$", lc))          return(list(format = "seg",       type = "seg"))
@@ -129,15 +147,18 @@ detect_format <- function(path) {
 
 #' @rdname as_igv_track
 #' @export
-methods::setMethod("as_igv_track", "BamFile", function(x, name = NULL,
-                                                         color = NULL,
-                                                         height = NULL,
-                                                         displayMode = NULL,
-                                                         autoscale = NULL,
-                                                         min = NULL,
-                                                         max = NULL,
-                                                         visibilityWindow = NULL,
-                                                         ...) {
+methods::setMethod("as_igv_track", "BamFile", function(
+    x, 
+    name = NULL,
+    color = NULL,
+    height = NULL,
+    displayMode = NULL,
+    autoscale = NULL,
+    min = NULL,
+    max = NULL,
+    visibilityWindow = NULL,
+    ...
+) {
     bam_path <- extract_path(x)
     url <- normalise_path(bam_path)
 
@@ -159,15 +180,18 @@ methods::setMethod("as_igv_track", "BamFile", function(x, name = NULL,
 
 #' @rdname as_igv_track
 #' @export
-methods::setMethod("as_igv_track", "BamFileList", function(x, name = NULL,
-                                                             color = NULL,
-                                                             height = NULL,
-                                                             displayMode = NULL,
-                                                             autoscale = NULL,
-                                                             min = NULL,
-                                                             max = NULL,
-                                                             visibilityWindow = NULL,
-                                                             ...) {
+methods::setMethod("as_igv_track", "BamFileList", function(
+    x, 
+    name = NULL,
+    color = NULL,
+    height = NULL,
+    displayMode = NULL,
+    autoscale = NULL,
+    min = NULL,
+    max = NULL,
+    visibilityWindow = NULL,
+    ...
+) {
     nms <- if (!is.null(name) && length(name) == length(x)) name else NULL
     lapply(seq_along(x), function(i) {
         nm <- if (!is.null(nms)) nms[i] else NULL
@@ -182,15 +206,18 @@ methods::setMethod("as_igv_track", "BamFileList", function(x, name = NULL,
 
 #' @rdname as_igv_track
 #' @export
-methods::setMethod("as_igv_track", "BigWigFile", function(x, name = NULL,
-                                                            color = NULL,
-                                                            height = NULL,
-                                                            displayMode = NULL,
-                                                            autoscale = NULL,
-                                                            min = NULL,
-                                                            max = NULL,
-                                                            visibilityWindow = NULL,
-                                                            ...) {
+methods::setMethod("as_igv_track", "BigWigFile", function(
+    x, 
+    name = NULL,
+    color = NULL,
+    height = NULL,
+    displayMode = NULL,
+    autoscale = NULL,
+    min = NULL,
+    max = NULL,
+    visibilityWindow = NULL,
+    ...
+) {
     bw_path <- extract_path(x)
     url <- normalise_path(bw_path)
     track_name <- name %||% basename(bw_path)
@@ -207,15 +234,18 @@ methods::setMethod("as_igv_track", "BigWigFile", function(x, name = NULL,
 
 #' @rdname as_igv_track
 #' @export
-methods::setMethod("as_igv_track", "BigWigFileList", function(x, name = NULL,
-                                                                color = NULL,
-                                                                height = NULL,
-                                                                displayMode = NULL,
-                                                                autoscale = NULL,
-                                                                min = NULL,
-                                                                max = NULL,
-                                                                visibilityWindow = NULL,
-                                                                ...) {
+methods::setMethod("as_igv_track", "BigWigFileList", function(
+    x, 
+    name = NULL,
+    color = NULL,
+    height = NULL,
+    displayMode = NULL,
+    autoscale = NULL,
+    min = NULL,
+    max = NULL,
+    visibilityWindow = NULL,
+    ...
+) {
     nms <- if (!is.null(name) && length(name) == length(x)) name else NULL
     lapply(seq_along(x), function(i) {
         nm <- if (!is.null(nms)) nms[i] else NULL
@@ -230,15 +260,18 @@ methods::setMethod("as_igv_track", "BigWigFileList", function(x, name = NULL,
 
 #' @rdname as_igv_track
 #' @export
-methods::setMethod("as_igv_track", "BEDFile", function(x, name = NULL,
-                                                         color = NULL,
-                                                         height = NULL,
-                                                         displayMode = NULL,
-                                                         autoscale = NULL,
-                                                         min = NULL,
-                                                         max = NULL,
-                                                         visibilityWindow = NULL,
-                                                         ...) {
+methods::setMethod("as_igv_track", "BEDFile", function(
+    x, 
+    name = NULL,
+    color = NULL,
+    height = NULL,
+    displayMode = NULL,
+    autoscale = NULL,
+    min = NULL,
+    max = NULL,
+    visibilityWindow = NULL,
+    ...
+) {
     bed_path <- extract_path(x)
     url <- normalise_path(bed_path)
     track_name <- name %||% basename(bed_path)
@@ -255,15 +288,18 @@ methods::setMethod("as_igv_track", "BEDFile", function(x, name = NULL,
 
 #' @rdname as_igv_track
 #' @export
-methods::setMethod("as_igv_track", "BEDGraphFile", function(x, name = NULL,
-                                                              color = NULL,
-                                                              height = NULL,
-                                                              displayMode = NULL,
-                                                              autoscale = NULL,
-                                                              min = NULL,
-                                                              max = NULL,
-                                                              visibilityWindow = NULL,
-                                                              ...) {
+methods::setMethod("as_igv_track", "BEDGraphFile", function(
+    x, 
+    name = NULL,
+    color = NULL,
+    height = NULL,
+    displayMode = NULL,
+    autoscale = NULL,
+    min = NULL,
+    max = NULL,
+    visibilityWindow = NULL,
+    ...
+) {
     bg_path <- extract_path(x)
     url <- normalise_path(bg_path)
     track_name <- name %||% basename(bg_path)
@@ -280,15 +316,18 @@ methods::setMethod("as_igv_track", "BEDGraphFile", function(x, name = NULL,
 
 #' @rdname as_igv_track
 #' @export
-methods::setMethod("as_igv_track", "VcfFile", function(x, name = NULL,
-                                                         color = NULL,
-                                                         height = NULL,
-                                                         displayMode = NULL,
-                                                         autoscale = NULL,
-                                                         min = NULL,
-                                                         max = NULL,
-                                                         visibilityWindow = NULL,
-                                                         ...) {
+methods::setMethod("as_igv_track", "VcfFile", function(
+    x, 
+    name = NULL,
+    color = NULL,
+    height = NULL,
+    displayMode = NULL,
+    autoscale = NULL,
+    min = NULL,
+    max = NULL,
+    visibilityWindow = NULL,
+    ...
+) {
     vcf_path <- extract_path(x)
     url <- normalise_path(vcf_path)
 
@@ -310,15 +349,18 @@ methods::setMethod("as_igv_track", "VcfFile", function(x, name = NULL,
 
 #' @rdname as_igv_track
 #' @export
-methods::setMethod("as_igv_track", "GRanges", function(x, name = NULL,
-                                                         color = NULL,
-                                                         height = NULL,
-                                                         displayMode = NULL,
-                                                         autoscale = NULL,
-                                                         min = NULL,
-                                                         max = NULL,
-                                                         visibilityWindow = NULL,
-                                                         ...) {
+methods::setMethod("as_igv_track", "GRanges", function(
+    x, 
+    name = NULL,
+    color = NULL,
+    height = NULL,
+    displayMode = NULL,
+    autoscale = NULL,
+    min = NULL,
+    max = NULL,
+    visibilityWindow = NULL,
+    ...
+) {
     tmp <- tempfile(fileext = ".bed")
     rtracklayer::export(x, tmp, format = "bed")
     url <- normalise_path(tmp)
@@ -332,19 +374,79 @@ methods::setMethod("as_igv_track", "GRanges", function(x, name = NULL,
     )
 })
 
+# ---- BEDPEFile method ----
+
+#' @rdname as_igv_track
+#' @export
+methods::setMethod("as_igv_track", "BEDPEFile", function(
+    x, 
+    name = NULL,
+    color = NULL,
+    height = NULL,
+    displayMode = NULL,
+    autoscale = NULL,
+    min = NULL,
+    max = NULL,
+    visibilityWindow = NULL,
+    ...
+) {
+    bedpe_path <- extract_path(x)
+    url <- normalise_path(bedpe_path)
+    track_name <- name %||% basename(bedpe_path)
+
+    build_track_config(
+        url = url, format = "bedpe", type = "interact",
+        name = track_name, color = color, height = height,
+        displayMode = displayMode, autoscale = autoscale,
+        min = min, max = max, visibilityWindow = visibilityWindow, ...
+    )
+})
+
+# ---- RleList method ----
+
+#' @rdname as_igv_track
+#' @export
+methods::setMethod("as_igv_track", "RleList", function(
+    x, 
+    name = NULL,
+    color = NULL,
+    height = NULL,
+    displayMode = NULL,
+    autoscale = NULL,
+    min = NULL,
+    max = NULL,
+    visibilityWindow = NULL,
+    ...
+) {
+    tmp <- tempfile(fileext = ".bw")
+    rtracklayer::export(x, tmp, format = "BigWig")
+    url <- normalise_path(tmp)
+    track_name <- name %||% "RleList"
+
+    build_track_config(
+        url = url, format = "bigwig", type = "wig",
+        name = track_name, color = color, height = height,
+        displayMode = displayMode, autoscale = autoscale,
+        min = min, max = max, visibilityWindow = visibilityWindow, ...
+    )
+})
+
 # ---- list method ----
 
 #' @rdname as_igv_track
 #' @export
-methods::setMethod("as_igv_track", "list", function(x, name = NULL,
-                                                      color = NULL,
-                                                      height = NULL,
-                                                      displayMode = NULL,
-                                                      autoscale = NULL,
-                                                      min = NULL,
-                                                      max = NULL,
-                                                      visibilityWindow = NULL,
-                                                      ...) {
+methods::setMethod("as_igv_track", "list", function(
+    x, 
+    name = NULL,
+    color = NULL,
+    height = NULL,
+    displayMode = NULL,
+    autoscale = NULL,
+    min = NULL,
+    max = NULL,
+    visibilityWindow = NULL,
+    ...
+) {
     # If the list looks like it's already a track config (has 'url' and 'type'),
     # return it as-is after normalising the URL
     if (!is.null(x$url) && !is.null(x$type)) {
@@ -357,10 +459,12 @@ methods::setMethod("as_igv_track", "list", function(x, name = NULL,
 
     # Otherwise, recurse over elements
     lapply(x, function(el) {
-        as_igv_track(el, name = name, color = color, height = height,
-                     displayMode = displayMode, autoscale = autoscale,
-                     min = min, max = max,
-                     visibilityWindow = visibilityWindow, ...)
+        as_igv_track(
+            el, name = name, color = color, height = height,
+            displayMode = displayMode, autoscale = autoscale,
+            min = min, max = max,
+            visibilityWindow = visibilityWindow, ...
+        )
     })
 })
 

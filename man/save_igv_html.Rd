@@ -10,13 +10,18 @@ save_igv_html(
   locus = NULL,
   file = "igv_session.html",
   title = "IGV.js Browser",
-  igvjs_cdn = "https://cdn.jsdelivr.net/npm/igv@3.1.3/dist/igv.min.js"
+  igvjs_url = getOption("igvjsR.igvjs_url",
+    "https://cdn.jsdelivr.net/npm/igv@3.1.3/dist/igv.min.js")
 )
 }
 \arguments{
-\item{genome}{A genome identifier string, BSgenome object, or custom list.}
+\item{genome}{An \link{IgvSession} object, a genome identifier string,
+\link{IgvGenome} object, BSgenome object, or custom list.
+When an \link{IgvSession} is passed, \code{tracks}, \code{locus}, and \code{igvjs_url}
+are taken from the session unless explicitly overridden.}
 
-\item{tracks}{Track data (same as \code{\link[=igv_session]{igv_session()}}).}
+\item{tracks}{Track data: an \link{IgvTracks} object, or file paths, Bioconductor
+objects, or lists thereof.}
 
 \item{locus}{Initial locus (optional).}
 
@@ -24,7 +29,7 @@ save_igv_html(
 
 \item{title}{HTML page title.}
 
-\item{igvjs_cdn}{URL for the igv.js CDN bundle. Set to \code{NULL} to inline
+\item{igvjs_url}{URL for the igv.js CDN bundle. Set to \code{NULL} to inline
 the bundled copy instead.}
 }
 \value{
@@ -37,5 +42,9 @@ suitable for sharing with collaborators who don't have R.
 \examples{
 \dontrun{
 save_igv_html("sacCer3", tracks = "signal.bw", file = "my_session.html")
+
+# From an IgvSession
+session <- IgvSession("hg38", tracks = IgvTracks("chip.bw"))
+save_igv_html(session, file = "session.html")
 }
 }
